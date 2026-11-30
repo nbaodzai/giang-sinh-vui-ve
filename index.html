@@ -1,0 +1,881 @@
+ <!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng Sinh An Lành - Gửi Yến (Hyen Cute) 👑❄️</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #fff;
+      background: radial-gradient(circle at top, #2b1410 0%, #140908 55%, #090404 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .topbar {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 8px 6px;
+    }
+    .btn {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 235, 190, 0.35);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn.music-btn {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border-color: #fde68a;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    }
+    .btn.music-btn.playing {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #a7f3d0;
+    }
+    .btn.letter-btn {
+      background: linear-gradient(135deg, #ff4d6d, #ff8fa3);
+      border-color: #ffd6e0;
+      box-shadow: 0 4px 14px rgba(255, 77, 109, 0.45);
+    }
+    .hero {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 4px 12px 8px;
+    }
+    .hero h1 {
+      font-size: clamp(1.25rem, 4.8vw, 1.9rem);
+      color: #fef08a;
+      text-shadow: 0 2px 12px rgba(251, 191, 36, 0.6);
+      margin-bottom: 3px;
+    }
+    .hero p { font-size: 12px; color: #fde68a; opacity: 0.92; }
+
+    .lyrics-box {
+      position: relative;
+      z-index: 11;
+      max-width: 680px;
+      margin: 0 auto 12px;
+      padding: 10px 12px;
+      background: rgba(25, 10, 14, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .lyrics-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #fde047;
+      font-weight: 700;
+    }
+    .lyrics-toggle-mini {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .lyrics-lines {
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #f8fafc;
+      padding-right: 4px;
+    }
+    .lyric-line {
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      opacity: 0.78;
+    }
+    .lyric-line.active {
+      background: linear-gradient(90deg, rgba(255, 77, 109, 0.35), rgba(250, 204, 21, 0.25));
+      color: #fef08a;
+      font-weight: 700;
+      opacity: 1;
+      transform: translateX(3px);
+    }
+    .lyric-line .vi {
+      display: block;
+      font-size: 11px;
+      color: #fbcfe8;
+      font-weight: 400;
+    }
+
+    .scene-box {
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto 14px;
+      border-top: 1.5px solid rgba(253, 224, 71, 0.45);
+      border-bottom: 1.5px solid rgba(253, 224, 71, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .scene-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .ornament {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(20, 10, 8, 0.74);
+      border: 1.5px solid rgba(254, 240, 138, 0.95);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.7);
+      animation: sway 2.6s ease-in-out infinite;
+      z-index: 12;
+    }
+    .ornament.top-star {
+      width: 32px;
+      height: 32px;
+      font-size: 17px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.45), rgba(20, 10, 8, 0.8));
+      box-shadow: 0 0 16px #fde047, 0 0 26px rgba(250, 204, 21, 0.8);
+      animation: starPulse 2s ease-in-out infinite;
+    }
+    .ornament:nth-child(odd) { animation-delay: 0.6s; }
+
+    .tree-gift {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(145deg, rgba(220, 38, 38, 0.92), rgba(153, 27, 27, 0.92));
+      border: 1.5px solid #fde047;
+      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), 0 0 10px rgba(253, 224, 71, 0.6);
+      transform-origin: bottom center;
+      animation: lidPopShake 1.7s ease-in-out infinite;
+      z-index: 13;
+    }
+    .tree-gift:nth-child(even) { animation-delay: 0.45s; }
+    .tree-gift.special-letter {
+      background: linear-gradient(145deg, #ff4d6d, #be123c);
+      border-color: #fff;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-7deg) scale(1); }
+      50% { transform: translate(-50%, -50%) rotate(7deg) scale(1.08); }
+    }
+    @keyframes starPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-4deg); }
+      50% { transform: translate(-50%, -50%) scale(1.16) rotate(4deg); }
+    }
+    @keyframes lidPopShake {
+      0%, 55%, 100% { transform: translate(-50%, -50%) rotate(0deg) scaleY(1) scaleX(1); }
+      62% { transform: translate(-50%, -58%) rotate(-9deg) scaleY(1.14) scaleX(0.92); }
+      70% { transform: translate(-50%, -48%) rotate(9deg) scaleY(0.92) scaleX(1.08); }
+      78% { transform: translate(-50%, -60%) rotate(-7deg) scaleY(1.16) scaleX(0.9); }
+      86% { transform: translate(-50%, -50%) rotate(6deg) scaleY(0.95) scaleX(1.05); }
+      93% { transform: translate(-50%, -55%) rotate(-3deg) scaleY(1.07) scaleX(0.96); }
+    }
+
+    .gifts-row {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 680px;
+      margin: 0 auto 18px;
+      padding: 0 10px;
+    }
+    .gift-box {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(253, 224, 71, 0.32);
+      border-radius: 14px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .gift-box:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.2); }
+    .gift-box .icon {
+      font-size: 23px;
+      display: inline-block;
+      margin-bottom: 2px;
+      transform-origin: bottom center;
+      animation: rowGiftBounce 1.8s ease-in-out infinite;
+    }
+    .gift-box:nth-child(2) .icon { animation-delay: 0.3s; }
+    .gift-box:nth-child(3) .icon { animation-delay: 0.6s; }
+    .gift-box:nth-child(4) .icon { animation-delay: 0.9s; }
+    @keyframes rowGiftBounce {
+      0%, 60%, 100% { transform: rotate(0deg) translateY(0) scaleY(1); }
+      68% { transform: rotate(-10deg) translateY(-4px) scaleY(1.14); }
+      76% { transform: rotate(10deg) translateY(0) scaleY(0.9); }
+      84% { transform: rotate(-7deg) translateY(-3px) scaleY(1.1); }
+      92% { transform: rotate(5deg) translateY(0) scaleY(0.95); }
+    }
+    .gift-box .label { font-size: 11px; color: #fde68a; font-weight: 600; display: block; }
+
+    .gallery {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto 28px;
+      padding: 0 10px;
+    }
+    .photo-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(253, 224, 71, 0.28);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: center;
+      padding-bottom: 8px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .photo-card:active { transform: scale(0.97); border-color: #fde047; }
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #120908;
+    }
+    .photo-frame img.uhd-4k {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      display: block;
+      filter: contrast(1.14) saturate(1.2) brightness(1.05) drop-shadow(0 0 1px rgba(255,255,255,0.28));
+      image-rendering: -webkit-optimize-contrast;
+    }
+    .photo-card .caption {
+      font-size: 11.5px;
+      color: #fde68a;
+      font-weight: 600;
+      padding: 7px 6px 5px;
+      line-height: 1.35;
+    }
+    .photo-card .mini-btn {
+      font-size: 10.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.show { display: flex; }
+    .wish-card {
+      width: 100%;
+      max-width: 370px;
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 1.5px solid rgba(253, 224, 71, 0.6);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      animation: popUp 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+    .wish-card img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border-radius: 12px;
+      margin: 10px 0;
+      filter: contrast(1.14) saturate(1.2) brightness(1.05);
+    }
+    .wish-card h3 { color: #fde047; font-size: 17px; }
+    .wish-card p { font-size: 14px; line-height: 1.55; color: #f1f5f9; }
+    .close-btn {
+      margin-top: 14px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .envelope-box {
+      width: 100%;
+      max-width: 390px;
+      perspective: 900px;
+    }
+    .envelope {
+      background: #fff8f0;
+      color: #2b1d16;
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
+      border: 2px solid #e11d48;
+      transform-origin: top center;
+      animation: letterOpen 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+    .envelope h2 { color: #be123c; font-size: 18px; margin-bottom: 10px; text-align: center; }
+    .envelope .letter-body { font-size: 14px; line-height: 1.65; white-space: pre-line; }
+    .envelope .close-letter {
+      display: block;
+      margin: 16px auto 0;
+      background: #be123c;
+      color: #fff;
+      border: none;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.82) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes letterOpen {
+      from { opacity: 0; transform: rotateX(-55deg) scale(0.85); }
+      to { opacity: 1; transform: rotateX(0deg) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="topbar">
+    <button class="btn music-btn" id="musicBtn" type="button">🎵 Nhạc Remix & Lời</button>
+    <button class="btn" id="toggleFx" type="button">❄️❤️🌸 Đổi hiệu ứng</button>
+    <button class="btn" id="pickBgBtn" type="button">🖼️ Đổi ảnh</button>
+    <button class="btn letter-btn" id="openLetterBtn" type="button">💌 Mở bức thư</button>
+  </div>
+  <input type="file" id="bgFileInput" accept="image/*" hidden />
+  <input type="file" id="slotFileInput" accept="image/*" hidden />
+  <!-- Chép file nhạc mp3 vào cùng thư mục dự án trên SPCK Editor và giữ tên last-christmas-remix.mp3 -->
+  <audio id="remixAudio" src="last-christmas-remix.mp3" loop preload="auto"></audio>
+
+  <div class="hero">
+    <h1>🎄 Giáng Sinh Ấm Áp — Hyen Cute 👑❄️</h1>
+    <p>Bấm Nhạc Remix & Lời, chạm vào cây thông, hộp quà rung lắc hoặc ảnh bên dưới nhé!</p>
+  </div>
+
+  <div class="lyrics-box" id="lyricsBox">
+    <div class="lyrics-head">
+      <span>🎧 Last Christmas — TikTok Remix</span>
+      <button class="lyrics-toggle-mini" id="toggleLyricsBtn" type="button">Thu gọn lời</button>
+    </div>
+    <div class="lyrics-lines" id="lyricsLines"></div>
+  </div>
+
+  <div class="scene-box">
+    <img id="sceneImg" class="scene-img" src="https://i.postimg.cc/hjjXYz90/hinh-nen-giang-sinh-(26).jpg" alt="Cây thông Giáng sinh" />
+
+    <button class="ornament top-star" style="top: 9.5%; left: 82.8%;" data-id="star">⭐</button>
+
+    <button class="ornament" style="top: 23%; left: 80.5%;" data-id="hat">🎅</button>
+    <button class="ornament" style="top: 25%; left: 85.8%;" data-id="crown">👑</button>
+
+    <button class="ornament" style="top: 38%; left: 77.5%;" data-id="snowman">⛄</button>
+    <button class="ornament" style="top: 40%; left: 83.2%;" data-id="bell">🔔</button>
+    <button class="ornament" style="top: 39%; left: 88.8%;" data-id="candy">🍬</button>
+
+    <button class="ornament" style="top: 54%; left: 74.5%;" data-id="sock">🧦</button>
+    <button class="ornament" style="top: 56%; left: 82.5%;" data-id="ribbon">🎀</button>
+    <button class="ornament" style="top: 55%; left: 90.5%;" data-id="flake">❄️</button>
+
+    <button class="tree-gift" style="top: 72.5%; left: 73.5%;" data-id="gift1">🎁</button>
+    <button class="tree-gift" style="top: 74%; left: 81.5%;" data-id="gift2">🎁</button>
+    <button class="tree-gift special-letter" style="top: 73%; left: 89.5%;" data-id="letterGift">💌</button>
+  </div>
+
+  <div class="gifts-row">
+    <div class="gift-box" data-id="gift1">
+      <span class="icon">🎁</span>
+      <span class="label">Quà 1</span>
+    </div>
+    <div class="gift-box" data-id="gift2">
+      <span class="icon">🎀</span>
+      <span class="label">Quà 2</span>
+    </div>
+    <div class="gift-box" data-id="gift3">
+      <span class="icon">✨</span>
+      <span class="label">Quà 3</span>
+    </div>
+    <div class="gift-box" data-id="letterGift">
+      <span class="icon">💌</span>
+      <span class="label">Bức Thư</span>
+    </div>
+  </div>
+
+  <div class="gallery" id="gallery"></div>
+  <div class="modal-backdrop" id="wishModal">
+    <div class="wish-card">
+      <h3 id="wishTitle">Lời chúc</h3>
+      <img id="wishImg" src="https://i.postimg.cc/4YP94H6v/images.jpg" alt="Ảnh lời chúc" />
+      <p id="wishText"></p>
+      <button class="close-btn" id="closeWishBtn">Đóng lại</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="letterModal">
+    <div class="envelope-box">
+      <div class="envelope">
+        <h2>💌 Gửi Yến (Hyen Cute) 👑❄️</h2>
+        <div class="letter-body">Vậy là một mùa Giáng sinh nữa lại ghé qua rồi. Dù bây giờ mỗi đứa đã có một góc trời riêng để bước tiếp, nhưng vào những ngày gió lạnh thế này, tớ vẫn muốn gửi một món quà nhỏ để chúc Hyen cute luôn thật vui vẻ và bình yên.
+
+Thời gian trôi nhanh thật, sắp lên lớp 11 rồi đấy! Chúc Yến bước sang chặng đường mới luôn ngoan ngoãn, học thật giỏi, giữ mãi nụ cười rạng rỡ và càng ngày càng cute, dễ thương, xinh đẹp hơn nữa nhé.
+
+Mong rằng mùa đông năm nay của Yến sẽ thật ấm áp bên gia đình, bạn bè và những người thân yêu. Và sau này, chúc cô công chúa nhỏ sẽ gặp được một người thật sự tốt bụng, phù hợp và luôn trân trọng Yến. Giáng sinh vui vẻ</div>
+        <button class="close-letter" id="closeLetterBtn">Gấp thư lại</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const remixLyrics = [
+      { en: "Last Christmas, I gave you my heart", vi: "Giáng sinh năm ngoái, tớ đã trao đi trái tim mình" },
+      { en: "But the very next day, you gave it away", vi: "Nhưng ngay ngày hôm sau, cậu lại trao đi mất rồi" },
+      { en: "This year, to save me from tears", vi: "Năm nay, để giữ mình khỏi những giọt nước mắt" },
+      { en: "I'll give it to someone special", vi: "Tớ sẽ dành nó cho một người thật đặc biệt" },
+      { en: "Once bitten and twice shy", vi: "Một lần vấp ngã, hai lần dè dặt hơn" },
+      { en: "I keep my distance, but you still catch my eye", vi: "Tớ giữ khoảng cách, nhưng ánh mắt vẫn dõi theo" },
+      { en: "Tell me baby, do you recognize me?", vi: "Nói cho tớ biết đi, cậu còn nhận ra tớ không?" },
+      { en: "Well, it's been a year, it doesn't surprise me", vi: "Cũng đã một năm rồi, điều đó chẳng làm tớ bất ngờ" },
+      { en: "A crowded room, friends with tired eyes", vi: "Căn phòng đông người, bạn bè với ánh mắt mệt nhoài" },
+      { en: "I'm hiding from you and your soul of ice", vi: "Tớ trốn tránh cậu và trái tim băng giá ấy" },
+      { en: "My God, I thought you were someone to rely on", vi: "Trời ơi, tớ từng nghĩ cậu là người có thể dựa vào" },
+      { en: "Me? I guess I was a shoulder to cry on", vi: "Còn tớ? Chắc chỉ là bờ vai để dựa lúc buồn" },
+      { en: "Last Christmas, I gave you my heart", vi: "Giáng sinh năm ngoái, tớ đã trao đi trái tim mình" },
+      { en: "This year, to save me from tears — I'll give it to someone special!", vi: "Năm nay sẽ dành cho người đặc biệt nhất!" }
+    ];
+
+    const lyricsLinesEl = document.getElementById("lyricsLines");
+    const lyricsBoxEl = document.getElementById("lyricsBox");
+    const toggleLyricsBtn = document.getElementById("toggleLyricsBtn");
+    let lyricsCollapsed = false;
+    let activeLyricIdx = 0;
+
+    function renderLyrics() {
+      lyricsLinesEl.innerHTML = "";
+      remixLyrics.forEach((row, idx) => {
+        const div = document.createElement("div");
+        div.className = "lyric-line" + (idx === activeLyricIdx ? " active" : "");
+        div.innerHTML = `${row.en}<span class="vi">${row.vi}</span>`;
+        div.addEventListener("click", () => {
+          activeLyricIdx = idx;
+          renderLyrics();
+        });
+        lyricsLinesEl.appendChild(div);
+      });
+      const activeEl = lyricsLinesEl.children[activeLyricIdx];
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+    renderLyrics();
+
+    toggleLyricsBtn.addEventListener("click", () => {
+      lyricsCollapsed = !lyricsCollapsed;
+      lyricsLinesEl.style.display = lyricsCollapsed ? "none" : "block";
+      toggleLyricsBtn.textContent = lyricsCollapsed ? "Hiện lời" : "Thu gọn lời";
+    });
+
+    const remixAudio = document.getElementById("remixAudio");
+    const musicBtn = document.getElementById("musicBtn");
+    let isPlayingMusic = false;
+    let lyricTimer = null;
+
+    remixAudio.addEventListener("timeupdate", () => {
+      if (!remixAudio.duration) return;
+      const ratio = remixAudio.currentTime / remixAudio.duration;
+      const nextIdx = Math.min(
+        remixLyrics.length - 1,
+        Math.floor(ratio * remixLyrics.length)
+      );
+      if (nextIdx !== activeLyricIdx) {
+        activeLyricIdx = nextIdx;
+        renderLyrics();
+      }
+    });
+
+    musicBtn.addEventListener("click", () => {
+      isPlayingMusic = !isPlayingMusic;
+      if (isPlayingMusic) {
+        lyricsBoxEl.style.display = "block";
+        musicBtn.textContent = "⏸️ Tắt Nhạc Remix";
+        musicBtn.classList.add("playing");
+        remixAudio.play().catch(() => {});
+        lyricTimer = setInterval(() => {
+          if (remixAudio.paused || !remixAudio.duration) {
+            activeLyricIdx = (activeLyricIdx + 1) % remixLyrics.length;
+            renderLyrics();
+          }
+        }, 3200);
+      } else {
+        remixAudio.pause();
+        clearInterval(lyricTimer);
+        lyricTimer = null;
+        musicBtn.textContent = "🎵 Nhạc Remix & Lời";
+        musicBtn.classList.remove("playing");
+      }
+    });
+
+    const galleryItems = [
+      {
+        src: "https://i.postimg.cc/4YP94H6v/images.jpg",
+        pos: "50% 15%",
+        cap: " mũ Noel nè ✨",
+        wishTitle: "🎅 noel vui vẻ nhé",
+        wishText: "Đội chiếc mũ Noel đỏ xinh để mùa đông gió lạnh này luôn ấm áp và ngập tràn niềm vui với Hyen Cute nhé!"
+      },
+      {
+        src: "https://i.postimg.cc/LJD14gtt/images-(1).jpg",
+        pos: "50% 18%",
+        cap: "yến béo cuteo ❄️",
+        wishTitle: "⛄ Lời Chúc Bình Yên Mùa Đông",
+        wishText: "Chúc Yến lúc nào cũng giữ được sự hồn nhiên, vui tươi và thật nhiều khoảnh khắc bình yên như tuyết trắng mùa đông."
+      },
+      {
+        src: "https://i.postimg.cc/NKDHG26X/images-(4).jpg",
+        pos: "50% 15%",
+        cap: "Chào chặng đường lớp 11 👑",
+        wishTitle: "👑 Lời Chúc Bước Vào Lớp 11",
+        wishText: "Sắp lên lớp 11 rồi đấy! Chúc Yến bước sang chặng đường mới luôn ngoan ngoãn, học thật giỏi và rạng rỡ hơn nữa."
+      },
+      {
+        src: "https://i.postimg.cc/0znw5KY7/tai-xuong.jpg",
+        pos: "50% 22%",
+        cap: "giáng sinh vui vẻ 🎄",
+        wishTitle: "🎄 Lời Chúc Ấm Áp Bên Người Thân",
+        wishText: "Mong rằng mùa đông năm nay của Yến sẽ thật ấm áp bên gia đình, bạn bè và những người thân yêu."
+      },
+      {
+        src: "https://i.postimg.cc/dhTN4tt9/anime-hinh-anh-giang-sinh-cute-13-bff4bce8e1.jpg",
+        pos: "50% 16%",
+        cap: " hihi chúc yến  💖",
+        wishTitle: "💖 Lời Chúc Cô Công Chúa Nhỏ",
+        wishText: "Chúc Yến giữ mãi nụ cười rạng rỡ, càng ngày càng cute, dễ thương và xinh đẹp hơn từng ngày nhé!"
+      },
+      {
+        src: "https://i.postimg.cc/1ghCThfH/anime-hinh-anh-giang-sinh-cute-3-5b9ef7cd04.jpg",
+        pos: "50% 16%",
+        cap: "Giáng sinh ngọt ngào nhất ✨",
+        wishTitle: "✨ Lời Chúc Tương Lai Rạng Rỡ",
+        wishText: "Sau này chúc cô công chúa nhỏ sẽ gặp được một người thật sự tốt bụng, phù hợp và luôn trân trọng Yến. Giáng sinh vui vẻ!"
+      }
+    ];
+
+    const wishes = {
+      star: {
+        title: "⭐ Ngôi Sao Đỉnh Cây Thông",
+        img: galleryItems[4].src,
+        pos: galleryItems[4].pos,
+        text: "Chúc Hyen Cute luôn tỏa sáng rực rỡ như ánh sao trên đỉnh cây thông Giáng sinh nhé!"
+      },
+      hat: {
+        title: "🎅 Mũ Giáng Sinh Ấm Áp",
+        img: galleryItems[0].src,
+        pos: galleryItems[0].pos,
+        text: "Đội chiếc mũ Noel đỏ xinh để mùa đông gió lạnh này luôn ấm áp và ngập tràn niềm vui với Yến!"
+      },
+      crown: {
+        title: "👑 Vương Miện Công Chúa Nhỏ",
+        img: galleryItems[2].src,
+        pos: galleryItems[2].pos,
+        text: "Chúc cô công chúa nhỏ bước sang chặng đường mới luôn tự tin, rạng rỡ và càng ngày càng cute, xinh đẹp hơn nữa!"
+      },
+      snowman: {
+        title: "⛄ Người Tuyết Bình Yên",
+        img: galleryItems[1].src,
+        pos: galleryItems[1].pos,
+        text: "Chúc Yến lúc nào cũng giữ được sự hồn nhiên, vui tươi và thật nhiều khoảnh khắc bình yên như tuyết trắng mùa đông."
+      },
+      bell: {
+        title: "🔔 Tiếng Chuông May Mắn",
+        img: galleryItems[3].src,
+        pos: galleryItems[3].pos,
+        text: "Tiếng chuông Giáng sinh vang lên mang theo thật nhiều may mắn, điểm cao và niềm vui trên hành trình sắp lên lớp 11."
+      },
+      candy: {
+        title: "🍬 Kẹo Ngọt Giáng Sinh",
+        img: galleryItems[5].src,
+        pos: galleryItems[5].pos,
+        text: "Tặng Yến chút ngọt ngào của mùa lễ hội, mong những ngày sắp tới của Hyen Cute lúc nào cũng dịu dàng như vậy."
+      },
+      sock: {
+        title: "🧦 Tất Quà Bất Ngờ",
+        img: galleryItems[1].src,
+        pos: galleryItems[1].pos,
+        text: "Dù mỗi đứa giờ đã có một góc trời riêng, lời chúc bình yên và ấm áp dành cho Yến vẫn luôn trọn vẹn."
+      },
+      ribbon: {
+        title: "🎀 Nơ Xinh Dễ Thương",
+        img: galleryItems[4].src,
+        pos: galleryItems[4].pos,
+        text: "Chúc Yến giữ mãi nụ cười rạng rỡ, luôn vui vẻ và đáng yêu trong từng khoảnh khắc mỗi ngày."
+      },
+      flake: {
+        title: "❄️ Bông Tuyết Lành",
+        img: galleryItems[5].src,
+        pos: galleryItems[5].pos,
+        text: "Gửi chút gió đông se lạnh nhưng tràn đầy sự ấm áp và bình yên đến cô bạn Hyen Cute."
+      },
+      gift1: {
+        title: "🎁 chặng đường dài phía trước",
+        img: galleryItems[2].src,
+        pos: galleryItems[2].pos,
+        text: "Sắp lên lớp 11 rồi đấy! Chúc Yến học thật giỏi, ngoan ngoãn và gặt hái thật nhiều thành công mới."
+      },
+      gift2: {
+        title: "🎁 Hộp Quà Gia Đình & Bạn Bè",
+        img: galleryItems[3].src,
+        pos: galleryItems[3].pos,
+        text: "Chúc mùa đông năm nay của Yến thật ấm áp bên gia đình, bạn bè và những người thân yêu nhất."
+      },
+      gift3: {
+        title: "✨ chúc mừng người con gái hạnh phúc",
+        img: galleryItems[5].src,
+        pos: galleryItems[5].pos,
+        text: "Sau này chúc Yến gặp được một người thật sự tốt bụng, phù hợp và luôn trân trọng Yến hết mực."
+      }
+    };
+
+    const wishModal = document.getElementById("wishModal");
+    const wishTitle = document.getElementById("wishTitle");
+    const wishImg = document.getElementById("wishImg");
+    const wishText = document.getElementById("wishText");
+    const letterModal = document.getElementById("letterModal");
+
+    function showCustomWish(title, imgSrc, text, objPos = "50% 18%") {
+      wishTitle.textContent = title;
+      wishImg.src = imgSrc;
+      wishImg.style.objectPosition = objPos;
+      wishText.textContent = text;
+      wishModal.classList.add("show");
+    }
+
+    const galleryEl = document.getElementById("gallery");
+    const slotInput = document.getElementById("slotFileInput");
+    let activeSlotIdx = 0;
+
+    function renderGallery() {
+      galleryEl.innerHTML = "";
+      galleryItems.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <div class="photo-frame">
+            <img class="uhd-4k" src="${item.src}" style="object-position: ${item.pos};" alt="Ảnh Giáng sinh ${idx + 1}" />
+          </div>
+          <div class="caption">${item.cap}</div>
+          <button class="mini-btn" type="button">Đổi ảnh</button>
+        `;
+        card.addEventListener("click", () => {
+          showCustomWish(item.wishTitle, item.src, item.wishText, item.pos);
+        });
+        const miniBtn = card.querySelector(".mini-btn");
+        miniBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          activeSlotIdx = idx;
+          slotInput.click();
+        });
+        galleryEl.appendChild(card);
+      });
+    }
+    renderGallery();
+
+    slotInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        galleryItems[activeSlotIdx].src = reader.result;
+        galleryItems[activeSlotIdx].pos = "50% 18%";
+        renderGallery();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const bgInput = document.getElementById("bgFileInput");
+    const sceneImg = document.getElementById("sceneImg");
+    document.getElementById("pickBgBtn").addEventListener("click", () => bgInput.click());
+    bgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        sceneImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openWish(id) {
+      if (id === "letterGift") {
+        letterModal.classList.add("show");
+        return;
+      }
+      const data = wishes[id];
+      if (!data) return;
+      showCustomWish(data.title, data.img, data.text, data.pos || "50% 18%");
+    }
+
+    document.querySelectorAll(".ornament, .tree-gift, .gift-box").forEach((el) => {
+      el.addEventListener("click", () => openWish(el.dataset.id));
+    });
+
+    document.getElementById("closeWishBtn").addEventListener("click", () => wishModal.classList.remove("show"));
+    wishModal.addEventListener("click", (e) => { if (e.target === wishModal) wishModal.classList.remove("show"); });
+
+    document.getElementById("openLetterBtn").addEventListener("click", () => letterModal.classList.add("show"));
+    document.getElementById("closeLetterBtn").addEventListener("click", () => letterModal.classList.remove("show"));
+    letterModal.addEventListener("click", (e) => { if (e.target === letterModal) letterModal.classList.remove("show"); });
+
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, particles = [];
+    let fxMode = 0;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const kinds = ["snow", "heart", "petal"];
+    function createParticle() {
+      const modeKind = fxMode === 0 ? kinds[Math.floor(Math.random() * 3)] : kinds[fxMode - 1];
+      return {
+        x: Math.random() * w,
+        y: Math.random() * -h,
+        r: 4 + Math.random() * 6,
+        vy: 1.1 + Math.random() * 1.9,
+        vx: -0.6 + Math.random() * 1.2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (-0.03 + Math.random() * 0.06),
+        kind: modeKind
+      };
+    }
+
+    for (let i = 0; i < 65; i++) {
+      const p = createParticle();
+      p.y = Math.random() * h;
+      particles.push(p);
+    }
+
+    document.getElementById("toggleFx").addEventListener("click", () => {
+      fxMode = (fxMode + 1) % 4;
+      particles = [];
+      if (fxMode !== 3) {
+        for (let i = 0; i < 65; i++) {
+          const p = createParticle();
+          p.y = Math.random() * h;
+          particles.push(p);
+        }
+      }
+    });
+
+    function drawHeart(x, y, s, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = "rgba(255, 92, 138, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.1, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.5, -s * 1.1, s, -s * 0.4, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPetal(x, y, s, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = "rgba(251, 182, 206, 0.82)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.85, s * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx + Math.sin(p.y * 0.015) * 0.45;
+        p.y += p.vy;
+        p.rot += p.vrot;
+
+        if (p.kind === "snow") {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.kind === "heart") {
+          drawHeart(p.x, p.y, p.r, p.rot);
+        } else {
+          drawPetal(p.x, p.y, p.r, p.rot);
+        }
+
+        if (p.y > h + 20) {
+          particles[i] = createParticle();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
